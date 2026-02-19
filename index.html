@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>لعبة مطابقة العلامات الحيوية للسلام</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .intro-box {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .intro-box ul {
+      margin: 0.35rem 0 0.15rem;
+      padding-right: 1.1rem;
+      font-size: 0.88rem;
+    }
+
+    .intro-emoji {
+      font-size: 1.2rem;
+      margin-left: 0.35rem;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+    }
+
+    .badge-emoji {
+      font-size: 1rem;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 2.1fr 4.9fr;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column-wrapper {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.55rem;
+      font-size: 0.85rem;
+    }
+
+    .column-title {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+      font-size: 0.9rem;
+      flex-direction: row-reverse;
+    }
+
+    .column-title .emoji {
+      font-size: 1.05rem;
+    }
+
+    .column-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .drop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 1150px) {
+      .drop-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .drop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drop-column {
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      padding: 0.35rem 0.4rem;
+      min-height: 60px;
+      background: #fefefe;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      align-items: stretch;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drop-column.highlight {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .drop-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.02rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .drop-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-direction: row-reverse;
+    }
+
+    .drop-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .pool-wrapper {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.7rem;
+    }
+
+    .pool-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+      font-size: 0.95rem;
+      flex-direction: row-reverse;
+    }
+
+    .pool-title .emoji {
+      font-size: 1.1rem;
+    }
+
+    .pool-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: flex-start;
+    }
+
+    .statement-card {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      padding: 0.35rem 0.6rem;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      max-width: 100%;
+      flex-direction: row-reverse;
+    }
+
+    .statement-card span.emoji {
+      font-size: 1rem;
+    }
+
+    .statement-text {
+      white-space: normal;
+    }
+
+    .statement-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .statement-card.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .statement-card.neutral {
+      border-color: var(--border-subtle);
+      background: var(--card-bg);
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .feedback-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-direction: row-reverse;
+    }
+
+    .feedback-title .emoji {
+      font-size: 1rem;
+    }
+
+    .feedback-text {
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="intro-screen">
+      <h1>لعبة مطابقة العلامات الحيوية للسلام</h1>
+      <p class="subtitle">
+        تمرَّن على التعرّف إلى التعبيرات <strong>الإيجابية</strong> و<strong>السلبية</strong> للعلامات الحيوية في إطار تأثير السلام.
+      </p>
+
+      <div class="intro-box">
+        <div><span class="intro-emoji">🧩</span><strong>الخلفية:</strong></div>
+        <p>
+          يميّز إطار تأثير السلام بين خمس علامات حيوية: العنف الجسدي، القدرة على الفعل، الاستقطاب،
+          شرعية المؤسسات، والاستثمار في السلام أو العنف. لكل علامة جانب إيجابي (مثل الأمان أو التماسك الاجتماعي)
+          وجانب سلبي (مثل الخوف أو العجز).
+        </p>
+        <div><span class="intro-emoji">🎯</span><strong>مهمتك:</strong></div>
+        <ul>
+          <li>اسحب كل عبارة وضعها تحت العلامة الحيوية الأكثر ارتباطاً بها.</li>
+          <li>لاحظ كيف يمكن للعلامات الحيوية أن تظهر بأشكال إيجابية وسلبية.</li>
+          <li>اضغط على <strong>تحقّق من الإجابات</strong> لمشاهدة نتيجتك.</li>
+        </ul>
+        <p style="margin-top:0.4rem;font-size:0.84rem;color:var(--text-muted);">
+          تذكّر: يمكن أن تعكس العبارة أكثر من علامة حيوية، لكن في هذه اللعبة نطلب منك اختيار العلامة الأكثر بروزاً.
+        </p>
+        <div class="center" style="margin-top:0.6rem;">
+          <button class="primary" id="start-btn">بدء اللعبة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <div class="top-row">
+        <div class="badge">
+          <span class="badge-emoji">📊</span>
+          <span>مطابقة العلامات الحيوية</span>
+        </div>
+        <div class="badge">
+          <span class="badge-emoji">⭐</span>
+          <span class="score-chip" id="score-chip">الإجابات الصحيحة: 0 / 10</span>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="column-wrapper">
+          <div class="column-title">
+            <span class="emoji">📌</span>
+            <span>العلامات الحيوية</span>
+          </div>
+          <div class="column-subtitle">
+            ضع كل عبارة تحت العلامة الحيوية الأنسب. العناوين توضح الجانبين السلبي والإيجابي لكل علامة.
+          </div>
+          <div class="drop-grid" id="drop-grid">
+            <!-- JS -->
+          </div>
+        </div>
+
+        <div class="pool-wrapper">
+          <div class="pool-title">
+            <span class="emoji">💬</span>
+            <span>العبارات</span>
+          </div>
+          <div class="pool-subtitle">
+            اسحب هذه التجارب والتصوّرات إلى العلامة الحيوية المناسبة.
+          </div>
+          <div class="card-pool" id="card-pool">
+            <!-- JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="feedback-box" id="feedback-box" style="display:none;">
+          <div class="feedback-title">
+            <span class="emoji">💡</span>
+            <span>ملاحظة</span>
+          </div>
+          <div class="feedback-text" id="feedback-text">
+            تساعد التعبيرات الإيجابية والسلبية لكل علامة حيوية في رصد كلٍّ من إشارات الخطر وفرص التقدّم.
+            عندما ترى الخوف، العجز أو نزع الإنسانية، ابحث أيضاً عن الأمان، والقدرة على الفعل، والتماسك
+            التي يمكن البناء عليها.
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;">
+          <button class="secondary" id="reset-btn">إعادة الضبط</button>
+          <button class="primary" id="check-btn">تحقّق من الإجابات</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const vitalSigns = [
+      {
+        id: "physical_violence",
+        icon: "🛡️",
+        title: "العنف الجسدي / الأمان",
+        hint: "الخوف من الأذى أو التعرّض له مقابل الشعور بالأمان في الحياة اليومية."
+      },
+      {
+        id: "personal_agency",
+        icon: "💪",
+        title: "القدرة على الفعل / العجز",
+        hint: "الإحساس بالقدرة على إحداث تغيير إيجابي مقابل الشعور بأن لا شيء يمكن أن يتغيّر."
+      },
+      {
+        id: "polarization",
+        icon: "🤝",
+        title: "الاستقطاب / التماسك الاجتماعي",
+        hint: "الانقسام ونزع الإنسانية مقابل التعاون والثقة بين المجموعات."
+      },
+      {
+        id: "institutional_legitimacy",
+        icon: "🏛️",
+        title: "شرعية المؤسسات",
+        hint: "مدى شعور الناس بأن المؤسسات عادلة، ومنصفة، وخاضعة للمساءلة."
+      },
+      {
+        id: "resource_investment",
+        icon: "🌱",
+        title: "الاستثمار في السلام / العنف",
+        hint: "كيف يُستثمَر المال والوقت: في تعزيز السلام أم في تغذية العنف."
+      }
+    ];
+
+    const statements = [
+      {
+        id: "s1",
+        text: "الناس يخافون من مغادرة منازلهم بعد حلول الظلام بسبب حوادث اعتداء مؤخراً.",
+        vitalSign: "physical_violence",
+        emoji: "🚨"
+      },
+      {
+        id: "s2",
+        text: "معظم الناس يشعرون بالأمان عند المشي وحدهم ليلاً في حَيِّهم.",
+        vitalSign: "physical_violence",
+        emoji: "🌙"
+      },
+      {
+        id: "s3",
+        text: "أفراد المجتمع يعتقدون أنّهم يستطيعون العمل معاً لتغيير المشكلات المحلية.",
+        vitalSign: "personal_agency",
+        emoji: "🤝"
+      },
+      {
+        id: "s4",
+        text: "كثيرون يشعرون أنّه مهما فعلوا فلن يتغيّر شيء في وضع مجتمعهم.",
+        vitalSign: "personal_agency",
+        emoji: "😔"
+      },
+      {
+        id: "s5",
+        text: "الناس يقولون إنّ «الطرف الآخر» لا يمكن الوثوق به، وينبغي تجنّبه.",
+        vitalSign: "polarization",
+        emoji: "⚠️"
+      },
+      {
+        id: "s6",
+        text: "أشخاص من مجموعات مختلفة يتعاونون في مشاريع مشتركة حتى عندما يختلفون في الرأي.",
+        vitalSign: "polarization",
+        emoji: "🤝"
+      },
+      {
+        id: "s7",
+        text: "السلطات المحلية تستمع لمخاوف المجتمع وتستجيب لها بشكل منصف.",
+        vitalSign: "institutional_legitimacy",
+        emoji: "📋"
+      },
+      {
+        id: "s8",
+        text: "كثيرون يعتقدون أن المسؤولين فاسدون ولا يخدمون إلا من يملك المال أو العلاقات.",
+        vitalSign: "institutional_legitimacy",
+        emoji: "💸"
+      },
+      {
+        id: "s9",
+        text: "معظم الموارد العامة تُنفق على القوات الأمنية والسلاح، والقليل جداً يُخصَّص لبناء السلام.",
+        vitalSign: "resource_investment",
+        emoji: "💣"
+      },
+      {
+        id: "s10",
+        text: "يُستثمَر الكثير من الوقت والمال في أنشطة تعزّز السلام داخل المجتمع.",
+        vitalSign: "resource_investment",
+        emoji: "🕊️"
+      }
+    ];
+
+    const introScreen = document.getElementById("intro-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const startBtn = document.getElementById("start-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const checkBtn = document.getElementById("check-btn");
+    const scoreChipEl = document.getElementById("score-chip");
+    const dropGridEl = document.getElementById("drop-grid");
+    const cardPoolEl = document.getElementById("card-pool");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+
+    let currentPlacements = {};
+    let draggedCardId = null;
+
+    function initGame() {
+      introScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      feedbackBoxEl.style.display = "none";
+      buildDropColumns();
+      buildCards();
+      resetPlacements();
+      updateScoreDisplay(false);
+    }
+
+    function buildDropColumns() {
+      dropGridEl.innerHTML = "";
+      vitalSigns.forEach((vs) => {
+        const col = document.createElement("div");
+        col.className = "drop-column";
+        col.dataset.vitalId = vs.id;
+
+        const header = document.createElement("div");
+        header.className = "drop-header";
+
+        const title = document.createElement("div");
+        title.className = "drop-title";
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = vs.icon;
+        const textSpan = document.createElement("span");
+        textSpan.textContent = vs.title;
+
+        title.appendChild(iconSpan);
+        title.appendChild(textSpan);
+
+        const hint = document.createElement("div");
+        hint.className = "drop-hint";
+        hint.textContent = vs.hint;
+
+        header.appendChild(title);
+        header.appendChild(hint);
+        col.appendChild(header);
+
+        col.addEventListener("dragover", handleDragOver);
+        col.addEventListener("drop", handleDrop);
+        col.addEventListener("dragenter", () => col.classList.add("highlight"));
+        col.addEventListener("dragleave", () => col.classList.remove("highlight"));
+
+        dropGridEl.appendChild(col);
+      });
+    }
+
+    function buildCards() {
+      cardPoolEl.innerHTML = "";
+      statements.forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "statement-card neutral";
+        card.draggable = true;
+        card.dataset.statementId = st.id;
+
+        card.addEventListener("dragstart", handleDragStart);
+        card.addEventListener("dragend", handleDragEnd);
+
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "emoji";
+        emojiSpan.textContent = st.emoji;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "statement-text";
+        textSpan.textContent = st.text;
+
+        card.appendChild(emojiSpan);
+        card.appendChild(textSpan);
+
+        cardPoolEl.appendChild(card);
+      });
+
+      cardPoolEl.addEventListener("dragover", handleDragOver);
+      cardPoolEl.addEventListener("drop", handleDrop);
+    }
+
+    function resetPlacements() {
+      currentPlacements = {};
+      statements.forEach((st) => {
+        currentPlacements[st.id] = "pool";
+      });
+      document.querySelectorAll(".statement-card").forEach((card) => {
+        card.classList.remove("correct", "incorrect");
+        card.classList.add("neutral");
+      });
+      feedbackBoxEl.style.display = "none";
+      updateScoreDisplay(false);
+    }
+
+    function handleDragStart(e) {
+      const card = e.target.closest(".statement-card");
+      if (!card) return;
+      draggedCardId = card.dataset.statementId;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", draggedCardId);
+    }
+
+    function handleDragEnd() {
+      draggedCardId = null;
+      document
+        .querySelectorAll(".drop-column")
+        .forEach((col) => col.classList.remove("highlight"));
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const target = e.currentTarget;
+      const statementId = e.dataTransfer.getData("text/plain") || draggedCardId;
+      if (!statementId) return;
+
+      const card = document.querySelector(
+        `.statement-card[data-statement-id="${statementId}"]`
+      );
+      if (!card) return;
+
+      if (target.classList.contains("drop-column")) {
+        target.appendChild(card);
+        currentPlacements[statementId] = target.dataset.vitalId;
+      } else if (target.id === "card-pool") {
+        target.appendChild(card);
+        currentPlacements[statementId] = "pool";
+      }
+
+      target.classList.remove("highlight");
+      card.classList.remove("correct", "incorrect");
+      card.classList.add("neutral");
+      updateScoreDisplay(false);
+    }
+
+    function updateScoreDisplay(showRealScore = true) {
+      if (!showRealScore) {
+        scoreChipEl.textContent = `الإجابات الصحيحة: ? / ${statements.length}`;
+        return;
+      }
+      let correctCount = 0;
+      statements.forEach((st) => {
+        const placedVital = currentPlacements[st.id];
+        if (placedVital === st.vitalSign) correctCount++;
+      });
+      scoreChipEl.textContent = `الإجابات الصحيحة: ${correctCount} / ${statements.length}`;
+    }
+
+    function checkAnswers() {
+      let correctCount = 0;
+      statements.forEach((st) => {
+        const placedVital = currentPlacements[st.id];
+        const card = document.querySelector(
+          `.statement-card[data-statement-id="${st.id}"]`
+        );
+        if (!card) return;
+
+        if (placedVital === st.vitalSign) {
+          card.classList.remove("neutral", "incorrect");
+          card.classList.add("correct");
+          correctCount++;
+        } else {
+          card.classList.remove("neutral", "correct");
+          card.classList.add("incorrect");
+        }
+      });
+
+      updateScoreDisplay(true);
+      feedbackBoxEl.style.display = "block";
+    }
+
+    startBtn.addEventListener("click", initGame);
+    resetBtn.addEventListener("click", resetPlacements);
+    checkBtn.addEventListener("click", checkAnswers);
+  </script>
+</body>
+</html>
